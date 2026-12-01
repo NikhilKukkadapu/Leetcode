@@ -1,0 +1,65 @@
+An ugly number is a positive integer that is divisible by a, b, or c.
+
+Given four integers n, a, b, and c, return the nth ugly number.
+
+ 
+
+Example 1:
+
+Input: n = 3, a = 2, b = 3, c = 5
+Output: 4
+Explanation: The ugly numbers are 2, 3, 4, 5, 6, 8, 9, 10... The 3rd is 4.
+Example 2:
+
+Input: n = 4, a = 2, b = 3, c = 4
+Output: 6
+Explanation: The ugly numbers are 2, 3, 4, 6, 8, 9, 10, 12... The 4th is 6.
+Example 3:
+
+Input: n = 5, a = 2, b = 11, c = 13
+Output: 10
+Explanation: The ugly numbers are 2, 4, 6, 8, 10, 11, 12, 13... The 5th is 10.
+
+//Code:
+
+class Solution {
+    public int nthUglyNumber(int n, int a, int b, int c) {
+        long longA = a;
+        long longB = b;
+        long longC = c;
+
+        long ab = lcm(longA, longB);
+        long bc = lcm(longB, longC);
+        long ac = lcm(longA, longC);
+        long abc = lcm(ab, longC);
+
+        long low = 1;
+        long high = 2_000_000_000;
+        long result = low;
+
+        while (low <= high) {
+            long mid = low + (high - low) / 2;
+
+            long count = (mid / longA) + (mid / longB) + (mid / longC)
+                    - (mid / ab) - (mid / bc) - (mid / ac)
+                    + (mid / abc);
+
+            if (count >= n) {
+                result = mid;
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+
+        return (int) result;
+    }
+
+    private long gcd(long x, long y) {
+        return y == 0 ? x : gcd(y, x % y);
+    }
+
+    private long lcm(long x, long y) {
+        return (x * y) / gcd(x, y);
+    }
+}
